@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>目標00K的腐🐥</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#18191c">
+    <style>
+        :root {
+            --bg: #18191c;
+            --card: #222429;
+            --card-inner: #2b2d33;
+            --border: #34373f;
+            --border-light: #454852;
+            --text: #f5f5f7;
+            --text-soft: #c8cad2;
+            --text-muted: #8e919c;
+            --volt: #d2ff00;
+            --volt-dim: rgba(210, 255, 0, 0.14);
+            --red: #ff5449;
+            --red-dim: rgba(255, 84, 73, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            font-size: 15px;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 72px;
+        }
+
+        .app {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Header */
+        header {
+            padding: 24px 0 18px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+
+        .today-chip {
+            font-size: 0.78rem;
+            font-weight: 800;
+            background-color: var(--volt);
+            color: #0b0b0d;
+            padding: 5px 12px;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        /* Metrics Row */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .metric-card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 11px 12px;
+        }
+
+        .metric-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .metric-val {
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 3px;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+        }
+
+        .metric-val em {
+            font-style: normal;
+            color: var(--volt);
+        }
+
+        /* Segmented Control */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .segmented {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 9px 6px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: background-color 0.18s, color 0.18s;
+        }
+
+        .tab-btn.active {
+            background-color: #363942;
+            color: var(--text);
+        }
+
+        .view-btn {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text-soft);
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: border-color 0.18s, color 0.18s, background-color 0.18s;
+        }
+
+        .view-btn.active {
+            border-color: var(--volt);
+            color: var(--volt);
+            background-color: var(--volt-dim);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Week Selector Strip */
+        .week-strip {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .week-strip.hidden {
+            display: none;
+        }
+
+        .day-btn {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-soft);
+            padding: 10px 0 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .day-btn:hover {
+            border-color: var(--border-light);
+            color: var(--text);
+        }
+
+        .day-btn .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: transparent;
+        }
+
+        .day-btn.is-today .dot {
+            background-color: var(--volt);
+        }
+
+        .day-btn.selected {
+            background-color: var(--volt);
+            border-color: var(--volt);
+            color: #0b0b0d;
+        }
+
+        .day-btn.selected .dot {
+            background-color: #0b0b0d;
+        }
+
+        /* Main Card */
+        .day-card {
+            display: none;
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .day-card.visible {
+            display: block;
+        }
+
+        .all-mode .day-card {
+            display: block;
+        }
+
+        .all-mode .day-card.is-today {
+            border-color: rgba(210, 255, 0, 0.45);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .day-kicker {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+            margin-bottom: 3px;
+        }
+
+        .day-card.is-today .day-kicker {
+            color: var(--volt);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.38;
+            letter-spacing: -0.01em;
+        }
+
+        .today-pill {
+            display: none;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #0b0b0d;
+            background-color: var(--volt);
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .day-card.is-today .today-pill {
+            display: inline-block;
+        }
+
+        /* Nested Blocks inside Card */
+        .block-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .block {
+            background-color: var(--card-inner);
+            border-radius: 12px;
+            padding: 13px 15px;
+            border-left: 3px solid transparent;
+        }
+
+        .block.is-train {
+            border-left-color: var(--volt);
+        }
+
+        .block.is-alert {
+            border-left-color: var(--red);
+            background-color: rgba(255, 69, 58, 0.07);
+        }
+
+        .block-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .block.is-train .block-label {
+            color: var(--volt);
+        }
+
+        .block.is-alert .block-label {
+            color: #ff6961;
+        }
+
+        .block-body {
+            font-size: 0.92rem;
+            color: var(--text-soft);
+        }
+
+        .block-body b {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        ul.item-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        ul.item-list li {
+            position: relative;
+            padding-left: 14px;
+            margin-bottom: 7px;
+        }
+
+        ul.item-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        ul.item-list li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 9px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+        }
+
+        .block.is-train ul.item-list li::before {
+            background-color: var(--volt);
+        }
+
+        /* Tab 2 & 3 Cards */
+        .info-card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .info-card.is-danger {
+            border-color: rgba(255, 69, 58, 0.35);
+            background: linear-gradient(180deg, rgba(255, 69, 58, 0.08) 0%, var(--card) 100%);
+        }
+
+        .info-card.is-volt {
+            border-color: rgba(210, 255, 0, 0.35);
+        }
+
+        .info-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .info-title span {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .info-card.is-danger .info-title {
+            color: #ff6961;
+        }
+
+        .info-card.is-volt .info-title {
+            color: var(--volt);
+        }
+
+        .info-body {
+            font-size: 0.92rem;
+            color: var(--text-soft);
+        }
+
+        .info-body b {
+            color: var(--text);
+        }
+
+        .sub-note {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.35rem; }
+            .metric-card { padding: 10px 8px; }
+            .metric-val { font-size: 0.8rem; }
+            .tab-btn { font-size: 0.8rem; padding: 8px 4px; white-space: nowrap; }
+            .view-btn { padding: 9px 10px; font-size: 0.78rem; }
+            .day-card, .info-card { padding: 15px; border-radius: 16px; }
+            .block { padding: 12px 13px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <header>
+        <div class="header-top">
+            <h1>目標00K的腐🐥</h1>
+            <span id="currentDateBadge" class="today-chip">載入中</span>
+        </div>
+        <div class="metrics">
+            <div class="metric-card">
+                <div class="metric-label">目標體脂</div>
+                <div class="metric-val">25.8% → <em>21%</em></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">每日熱量</div>
+                <div class="metric-val">1450–1750</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">每日蛋白質</div>
+                <div class="metric-val">75–90 <em>g</em></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="nav-row">
+        <div class="segmented">
+            <button class="tab-btn active" onclick="switchTab('schedule', this)">每週課表</button>
+            <button class="tab-btn" onclick="switchTab('diet', this)">飲食清單</button>
+            <button class="tab-btn" onclick="switchTab('race', this)">賽事與鐵則</button>
+        </div>
+        <button id="viewBtn" class="view-btn" onclick="toggleAllDays()">整週</button>
+    </div>
+
+    <!-- TAB 1: 每週課表 -->
+    <div id="tab-schedule" class="tab-content active">
+        <div id="weekStrip" class="week-strip">
+            <button class="day-btn" data-select="0" onclick="selectDay(0)"><span>日</span><i class="dot"></i></button>
+            <button class="day-btn" data-select="1" onclick="selectDay(1)"><span>一</span><i class="dot"></i></button>
+            <button class="day-btn" data-select="2" onclick="selectDay(2)"><span>二</span><i class="dot"></i></button>
+            <button class="day-btn" data-select="3" onclick="selectDay(3)"><span>三</span><i class="dot"></i></button>
+            <button class="day-btn" data-select="4" onclick="selectDay(4)"><span>四</span><i class="dot"></i></button>
+            <button class="day-btn" data-select="5" onclick="selectDay(5)"><span>五</span><i class="dot"></i></button>
+            <button class="day-btn" data-select="6" onclick="selectDay(6)"><span>六</span><i class="dot"></i></button>
+        </div>
+
+        <div id="scheduleList">
+            <article class="day-card" data-day="0">
+                <div class="card-head">
+                    <div>
+                        <div class="day-kicker">週日</div>
+                        <div class="card-title">彈性恢復與複合訓練日：高爾夫 ＋ 下午彈性組合</div>
+                    </div>
+                    <span class="today-pill">今日</span>
+                </div>
+                <div class="block-stack">
+                    <div class="block is-train">
+                        <div class="block-label">訓練模式</div>
+                        <div class="block-body">
+                            <ul class="item-list">
+                                <li><b>早上選項</b>：高爾夫 1對1 課程（或 Range 練習） / <b>或早上直接完全休息</b>。</li>
+                                <li><b>下午組合 A（全滿黃金日）</b>：Kali 菲律賓魔杖 → 重量訓練 → <b>慢跑（4–5K 壓軸）</b>。</li>
+                                <li><b>下午組合 B（技術與肌力主打）</b>：Kali 菲律賓魔杖 → 重量訓練（無有氧）。</li>
+                                <li><b>下午組合 C（武術與有氧並重）</b>：Kali 菲律賓魔杖 → <b>慢跑（4–5K 壓軸）</b>（無重訓）。</li>
+                                <li><b>下午組合 D（肌力與有氧並重）</b>：重量訓練 → <b>慢跑（4–5K 壓軸）</b>（無武術）。</li>
+                                <li><b>下午組合 E（單項・純慢跑）</b>：4–5 公里輕鬆恢復跑壓軸，其餘休息。</li>
+                                <li><b>下午組合 F（單項・純 Kali 武術）</b>：僅進行 Kali 菲律賓魔杖技術。</li>
+                                <li><b>下午組合 G（單項・純重訓）</b>：僅進行重量訓練。</li>
+                                <li><b>下午組合 H（完全休息）</b>：早上下午皆大休。</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="block is-alert">
+                        <div class="block-label">防護注意</div>
+                        <div class="block-body">高爾夫揮桿靠胸椎旋轉與髖關節帶動，避免用腰硬轉刺激梨狀肌；每打 10–15 顆球退後一步調整呼吸。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">當日營養</div>
+                        <div class="block-body">高爾夫與 Kali 皆不耗體力，若有重訓則運動前後補充碳水與高蛋白；無重訓則控制在 <b>1550–1600 kcal</b>。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">運動後補充</div>
+                        <div class="block-body">
+                            <ul class="item-list">
+                                <li><b>高消耗組合（A／C／D，含慢跑或重訓＋慢跑）</b>：若 <b>1 小時內接晚餐</b>，直接吃正餐（白飯／烏龍麵＋足量蛋白質）即可，高蛋白視蛋白質缺口補；若<b>距晚餐較久</b>，30 分鐘內先喝 <b>1 份高蛋白（半鮮奶半水）＋ 香蕉或飯糰</b>。</li>
+                                <li><b>中等組合（B／G，含重訓）</b>：若<b>緊接晚餐</b>，直接正常吃晚餐（含適量澱粉與足量蛋白質）；若<b>距晚餐超過 1 小時</b>，先補 <b>1 份高蛋白（半鮮奶半水）＋ 香蕉</b>，晚餐再略減澱粉。</li>
+                                <li><b>輕量組合（E 純慢跑／F 純 Kali／僅高爾夫）</b>：正常吃晚餐即可；若當日蛋白質不足，改補 <b>1 份高蛋白（半鮮奶半水）</b>、無糖豆漿或無糖優格，不額外加碳水。</li>
+                                <li><b>組合 H（完全休息）</b>：不需額外補充，三餐把蛋白質吃滿 75g 即可。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card" data-day="1">
+                <div class="card-head">
+                    <div>
+                        <div class="day-kicker">週一</div>
+                        <div class="card-title">泰拳訓練（中高強度｜70 分鐘，含收操）</div>
+                    </div>
+                    <span class="today-pill">今日</span>
+                </div>
+                <div class="block-stack">
+                    <div class="block is-train">
+                        <div class="block-label">訓練重點</div>
+                        <div class="block-body">長距離慢跑已移至週六，今日雙腿滿血復活，全力投入 60 分鐘拳腿組合與步伐，最後 10 分鐘深度收操。</div>
+                    </div>
+                    <div class="block is-alert">
+                        <div class="block-label">防護注意</div>
+                        <div class="block-body">出直拳時注意手肘不外翻、收拳時手肘貼回肋骨（改善掉手肘與肩頸僵硬）；轉腰踢擊時核心收緊保護梨狀肌。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">當日營養</div>
+                        <div class="block-body"><b>晚上不吃晚餐</b>，早、午餐把主要熱量與蛋白質吃足；練前 1 小時補充香蕉或燕麥片（Muesli）配牛奶墊胃，確保有體力打完 70 分鐘。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">運動後補充</div>
+                        <div class="block-body">因不吃晚餐，晚間泰拳後 30 分鐘內直接喝 <b>1 份高蛋白（半鮮奶半水）</b>（鮮奶自帶少量碳水助恢復）；若練完較餓可再加 <b>1 根香蕉</b>，避免睡前腸胃負擔。</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card" data-day="2">
+                <div class="card-head">
+                    <div>
+                        <div class="day-kicker">週二</div>
+                        <div class="card-title">分流日：Kali ／ 重訓 ／ 夜間體外震波</div>
+                    </div>
+                    <span class="today-pill">今日</span>
+                </div>
+                <div class="block-stack">
+                    <div class="block is-train">
+                        <div class="block-label">訓練模式</div>
+                        <div class="block-body">
+                            <ul class="item-list">
+                                <li><b>模式 A（Kali ＋ 重訓）</b>：Kali 菲律賓魔杖（純技術無體能負擔）＋ 重量訓練（強化臀中肌分擔梨狀肌壓力，與核心抗旋轉能力）。</li>
+                                <li><b>模式 B（單純重訓）</b>：僅進行重量訓練，強化臀中肌與核心抗旋轉能力。</li>
+                                <li><b>模式 C（單純 Kali）</b>：僅進行 Kali 菲律賓魔杖技術練習（純技術、無體能負擔）。</li>
+                                <li><b>模式 D（震波治療日）</b>：晚上看診施打體外震波，當日停課（課表移至週日）。</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="block is-alert">
+                        <div class="block-label">防護注意</div>
+                        <div class="block-body">打完震波回家後切勿過度揉捏或拉扯施打部位，多喝水幫助代謝。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">當日營養</div>
+                        <div class="block-body">含重訓（模式 A／B）按運動日飲食（約 <b>1650–1700 kcal</b>）；單純 Kali（模式 C）或震波日（模式 D）無體能消耗，晚餐減少澱粉，多吃蛋白質與蔬菜幫助組織修復（約 <b>1500 kcal</b>）。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">運動後補充</div>
+                        <div class="block-body">
+                            <ul class="item-list">
+                                <li><b>模式 A／B（含重訓）</b>：若練後<b>緊接晚餐</b>，直接吃正餐（足量蛋白質＋適量澱粉）；若<b>已吃過晚餐</b>或不想吃正餐，練後補 <b>1 份高蛋白（半鮮奶半水）</b>（沒吃晚餐可加 1 根香蕉）。</li>
+                                <li><b>模式 C（單純 Kali）</b>：低消耗技術課，照常吃晚餐即可；若當日蛋白質不足再補 1 份高蛋白或無糖豆漿／優格。</li>
+                                <li><b>模式 D（震波日）</b>：無運動不需額外補充，晚餐以蛋白質＋蔬菜為主即可。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card" data-day="3">
+                <div class="card-head">
+                    <div>
+                        <div class="day-kicker">週三</div>
+                        <div class="card-title">完全休息日 ／ 震波後黃金修復日</div>
+                    </div>
+                    <span class="today-pill">今日</span>
+                </div>
+                <div class="block-stack">
+                    <div class="block is-train">
+                        <div class="block-label">訓練重點</div>
+                        <div class="block-body">全週固定不排課，讓神經與肌肉徹底恢復（週二有打震波時，這天是關鍵的 24 小時修復期）。</div>
+                    </div>
+                    <div class="block is-alert">
+                        <div class="block-label">防護注意</div>
+                        <div class="block-body">辦公室久坐每 50 分鐘起身活動 3 分鐘，做 10 次肩胛骨後收與胸椎旋轉，緩解肩頸痠痛與臀部壓迫。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">當日營養</div>
+                        <div class="block-body">全週熱量控制最嚴格的一天（約 <b>1450–1500 kcal</b>），但蛋白質仍須吃滿 75g 以上。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">運動後補充</div>
+                        <div class="block-body">休息日不需運動後補充，高蛋白可視當日蛋白質缺口當作點心（例如下午 1 份高蛋白），但不額外加碳水。</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card" data-day="4">
+                <div class="card-head">
+                    <div>
+                        <div class="day-kicker">週四</div>
+                        <div class="card-title">三軌彈性日：泰拳 ／ 家用跑步機 ／ 休息</div>
+                    </div>
+                    <span class="today-pill">今日</span>
+                </div>
+                <div class="block-stack">
+                    <div class="block is-train">
+                        <div class="block-label">訓練模式</div>
+                        <div class="block-body">
+                            <ul class="item-list">
+                                <li><b>模式 A（週二沒打震波）</b>：正常去上 70 分鐘泰拳課。</li>
+                                <li><b>模式 B（週二有打震波，且去泰拳）</b>：照常上課，但調整為「純拳法、手肘防禦、閃躲步伐」練習，避免震波患側腳連續踢擊。</li>
+                                <li><b>模式 C（週二有打震波，不去泰拳）</b>：在家裡跑步機進行 40–45 分鐘慢跑或走微坡度（2–4%），若梨狀肌微酸則設為 0–1% 平地跑走。</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">當日營養</div>
+                        <div class="block-body">若有泰拳或跑步機，<b>晚上不吃晚餐</b>（早、午餐吃足熱量與蛋白質，練前 1 小時吃香蕉或燕麥片墊胃），全天維持 <b>1600–1700 kcal</b>；若完全休息則正常吃三餐、晚餐減澱粉，控制在 <b>1500 kcal</b>。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">運動後補充</div>
+                        <div class="block-body">
+                            <ul class="item-list">
+                                <li><b>模式 A／B（泰拳）</b>：不吃晚餐，練後 30 分鐘內喝 <b>1 份高蛋白（半鮮奶半水）</b>；若較餓可加 <b>1 根香蕉</b>。</li>
+                                <li><b>模式 C（跑步機）</b>：不吃晚餐，跑後喝 <b>1 份高蛋白（半鮮奶半水）</b>即可（鮮奶已有少量碳水，不額外加澱粉）。</li>
+                                <li><b>完全休息</b>：正常吃晚餐，不需額外補充。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card" data-day="5">
+                <div class="card-head">
+                    <div>
+                        <div class="day-kicker">週五</div>
+                        <div class="card-title">泰拳訓練（中高強度｜70 分鐘，含收操）</div>
+                    </div>
+                    <span class="today-pill">今日</span>
+                </div>
+                <div class="block-stack">
+                    <div class="block is-train">
+                        <div class="block-label">訓練重點</div>
+                        <div class="block-body">技術組合與高強度沙包擊打（距離週二震波已滿 72 小時，可正常發力），最後 10 分鐘特別加強小腿與臀部的靜態伸展，為隔天長跑做準備。</div>
+                    </div>
+                    <div class="block is-alert">
+                        <div class="block-label">防護注意</div>
+                        <div class="block-body">擊打沙包時，支撐腳的膝蓋與腳尖方向務必一致，避免骨盆瞬間扭轉過猛。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">當日營養</div>
+                        <div class="block-body"><b>晚上不吃晚餐</b>，改在<b>午餐</b>稍微提高優質碳水比例（如白飯、烏龍麵、馬鈴薯），練前 1 小時再吃香蕉或燕麥片墊胃，提前為明天的長距離慢跑儲備肝醣。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">運動後補充</div>
+                        <div class="block-body">不吃晚餐，晚間泰拳後 30 分鐘內喝 <b>1 份高蛋白（半鮮奶半水）＋ 1 根香蕉</b>，兼顧肌肉修復與明日長跑肝醣儲備，睡前無負擔。</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="day-card" data-day="6">
+                <div class="card-head">
+                    <div>
+                        <div class="day-kicker">週六</div>
+                        <div class="card-title">半馬與 10K 備賽日：LSD 長距離慢跑（8–10K）</div>
+                    </div>
+                    <span class="today-pill">今日</span>
+                </div>
+                <div class="block-stack">
+                    <div class="block is-train">
+                        <div class="block-label">訓練重點</div>
+                        <div class="block-body">全週最關鍵的跑步日！安排在傍晚或夜間進行，模擬夜間賽事體感。現階段不強求 6 分速，以穩定的 <b>7'00"–7'30"/km</b> 跑完 8K（約 60 分鐘）至 10K（約 70–75 分鐘）即可。</div>
+                    </div>
+                    <div class="block is-alert">
+                        <div class="block-label">防護注意</div>
+                        <div class="block-body">步幅改小、步頻提高，減少落地震盪；跑步後半段核心收緊避免骨盆下垂。跑後充分拉筋，梨狀肌部位以溫和伸展代替滾筒重壓。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">當日營養</div>
+                        <div class="block-body">高消耗日（可吃到 <b>1750 kcal</b>）。跑前 1 小時吃碳水墊胃，跑後補充蛋白質與碳水，週末聚餐排在這天運動後最不易囤積脂肪！</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-label">運動後補充</div>
+                        <div class="block-body">高消耗日！跑後立即補充水分與電解質。若<b>馬上接晚餐／聚餐</b>，直接吃正餐（白飯／烏龍麵＋足量蛋白質）即可；若<b>距晚餐超過 1 小時或太晚不吃正餐</b>，則在 30 分鐘內喝 <b>1 份高蛋白（半鮮奶半水）＋ 香蕉或飯糰</b>。</div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- TAB 2: 飲食清單 -->
+    <div id="tab-diet" class="tab-content">
+        <div class="info-card is-danger">
+            <div class="info-title">永久排除黑名單</div>
+            <div class="info-body">
+                地瓜、綠花椰菜、芋頭、實體南瓜、秋葵、四季豆、任何椒類（青椒／甜椒／彩椒）。
+                <span class="sub-note">玉米列為非必要少吃備案</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-title">推薦碳水化合物 <span>運動前後＆主食</span></div>
+            <div class="info-body">
+                <ul class="item-list">
+                    <li><b>日常與早餐</b>：無糖燕麥片（Muesli）配牛奶、香蕉、馬鈴薯（烤馬鈴薯、水煮馬鈴薯泥，熱量低且飽足感極強）、南瓜濃湯（液態湯品）。</li>
+                    <li><b>正餐與外食</b>：白米飯、糙米飯、烏龍麵、蕎麥麵、全麥吐司或貝果。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-title">推薦高纖蔬菜 <span>減脂飽足感＆消水腫</span></div>
+            <div class="info-body">
+                <ul class="item-list">
+                    <li><b>葉菜與瓜果類</b>：高麗菜、菠菜、空心菜、地瓜葉、娃娃菜、大白菜、小黃瓜、白蘿蔔、洋蔥。</li>
+                    <li><b>爽脆與菇藻類</b>：蘆筍、玉米筍、黑木耳、海帶芽、金針菇、鴻喜菇、香菇、杏鮑菇。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-title">推薦優質蛋白質 <span>每日目標 75–90g</span></div>
+            <div class="info-body">
+                <ul class="item-list">
+                    <li><b>動物性與乳製品</b>：乳清蛋白、雞胸肉、去皮雞腿肉、牛腱／牛里肌、豬里肌、魚類與海鮮（生魚片、蝦、蛤蜊）、雞蛋、牛奶、無糖優格。</li>
+                    <li><b>植物性</b>：無糖豆漿、板豆腐、嫩豆腐、毛豆。</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: 賽事與鐵則 -->
+    <div id="tab-race" class="tab-content">
+        <div class="info-card is-volt">
+            <div class="info-title">體外震波修復鐵則</div>
+            <div class="info-body">
+                週二晚間施打震波後，<b>週三完全休息</b>；週四視身體狀況去泰拳（避開患部踢擊）或改在家用跑步機（直線運動不扭轉骨盆）。
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-title">半馬「2小時30分完賽」實戰戰術</div>
+            <div class="block-stack">
+                <div class="block is-alert">
+                    <div class="block-label">前 3 公里防爆指南</div>
+                    <div class="block-body">起跑人潮擁擠極易被帶進 6 分速。過拱門後請<b>主動往賽道外側靠</b>，刻意縮小步幅、深呼吸，將配速壓回 <b>6'50"–7'00"/km</b>，保留肝醣到後半段。</div>
+                </div>
+                <div class="block is-train">
+                    <div class="block-label">水站 30 秒快走法則</div>
+                    <div class="block-body">善用良好的體能恢復力，<b>每經過一個水站（約 2.5K）強制快走 30–45 秒</b>喝水、放鬆肩頸與臀部壓力，再重新起跑，無傷穩定推進到終點。</div>
+                </div>
+                <div class="block">
+                    <div class="block-label">賽前兩週減量期 (Tapering)</div>
+                    <div class="block-body">比賽前兩週不需再跑超過 10K 的長距離，以維持輕鬆跑感與泰拳日常訓練為主；賽前兩天稍微提高正餐優質碳水比例（白飯、烏龍麵、馬鈴薯），把肌肉肝醣灌滿。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let showAll = false;
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btnElement.classList.add('active');
+        document.getElementById('viewBtn').style.display = tabId === 'schedule' ? '' : 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectDay(dayIdx) {
+        document.querySelectorAll('.day-btn').forEach(btn => {
+            btn.classList.toggle('selected', Number(btn.dataset.select) === dayIdx);
+        });
+        document.querySelectorAll('.day-card').forEach(card => {
+            card.classList.toggle('visible', Number(card.dataset.day) === dayIdx);
+        });
+    }
+
+    function toggleAllDays() {
+        showAll = !showAll;
+        const list = document.getElementById('scheduleList');
+        const strip = document.getElementById('weekStrip');
+        const btn = document.getElementById('viewBtn');
+        list.classList.toggle('all-mode', showAll);
+        strip.classList.toggle('hidden', showAll);
+        btn.classList.toggle('active', showAll);
+        btn.textContent = showAll ? '單日' : '整週';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const days = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+        const now = new Date();
+        const todayIdx = now.getDay();
+
+        document.getElementById('currentDateBadge').textContent = '今天 ' + days[todayIdx];
+
+        const todayBtn = document.querySelector(`.day-btn[data-select="${todayIdx}"]`);
+        if (todayBtn) todayBtn.classList.add('is-today');
+
+        const todayCard = document.querySelector(`.day-card[data-day="${todayIdx}"]`);
+        if (todayCard) {
+            todayCard.classList.add('is-today');
+            todayCard.parentNode.prepend(todayCard);
+        }
+
+        selectDay(todayIdx);
+    });
+</script>
+
+</body>
+</html>
